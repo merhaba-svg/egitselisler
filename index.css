@@ -1,0 +1,27 @@
+/* Brand Logo Style Enforced */
+.brand-logo {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+@media print {
+  /* Print Optimization */
+  @page {
+    size: A4;
+    margin: 12mm 15mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide navigation, footers, floating widgets, and non-printable elements */
+  nav, footer, .no-print, [role="dialog"].no-print {
+    display: none !important;
+  }
+}

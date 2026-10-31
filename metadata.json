@@ -1,0 +1,6 @@
+{
+  "name": "Eğitsel İşler Akademisi",
+  "description": "Eğitsel İşler Akademisi - BNO Koçluk Gelişim Programları (Lise, Global, LGS), Öğrenci Koçluğu, Fixoku Hızlı Okuma, CRM ve Gelişim Karnesi Portalı.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
