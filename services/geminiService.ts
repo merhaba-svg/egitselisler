@@ -2,6 +2,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { WeeklyTracking, Goal, AIAnalysis, CareerDiscovery, CareerAIAnalysis } from "../types";
 
+// Initialize only when an AI feature is used; missing keys must not blank the entire site.
 const getAiClient = (): GoogleGenAI => {
   const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
   if (!apiKey) {
