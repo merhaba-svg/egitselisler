@@ -40,7 +40,7 @@ const StudentPortal: React.FC = () => {
     const data = sessionStorage.getItem('yuka_active_student');
     if (!data) {
       console.log("No student data found, redirecting to BNO");
-      navigate('/bno-basari-akademisi');
+      navigate('/bno-basari-akademisi?login=true');
       return;
     }
     try {
@@ -90,7 +90,7 @@ const StudentPortal: React.FC = () => {
       }
     } catch (e) {
       console.error("Error parsing student data", e);
-      navigate('/bno-basari-akademisi');
+      navigate('/bno-basari-akademisi?login=true');
     }
   }, [navigate]);
 
@@ -113,7 +113,7 @@ const StudentPortal: React.FC = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem('yuka_active_student');
-    navigate('/bno-basari-akademisi');
+    navigate('/bno-basari-akademisi?login=true');
   };
 
   if (!student) return null;

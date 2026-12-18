@@ -41,8 +41,6 @@ const Footer: React.FC = () => {
               <li><Link to="/bilim-steam" className="hover:text-yellow-400 text-amber-300">Eğitsel İşler × Nutty Scientists</Link></li>
               <li><Link to="/yurt-disi-egitim" className="hover:text-yellow-400 text-purple-300 font-semibold">Yurt Dışı Eğitim & Danışmanlık</Link></li>
               <li><Link to="/programlar/bno/kariyer-atlasi" className="hover:text-yellow-400">Kariyer Atlası</Link></li>
-              <li><Link to="/crm" className="hover:text-yellow-400">Öğrenci Takip Sistemi (Admin)</Link></li>
-              <li><Link to="/aday-crm" className="hover:text-yellow-400">Aday / Görüşme CRM</Link></li>
             </ul>
           </div>
 

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { 
   Sparkles, Compass, Users, Clock, Award, Target, BookOpen, 
   ArrowRight, CheckCircle2, Calendar, Check, X, Phone, User, MessageCircle 
@@ -137,6 +137,12 @@ const CAREER_WORKSHOPS: CareerWorkshopItem[] = [
 ];
 
 const AtolyelerWorkshopPage: React.FC = () => {
+  const location = useLocation();
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  }, [location.hash]);
   const [selectedWorkshop, setSelectedWorkshop] = useState<CareerWorkshopItem | BNOWorkshopItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [studentName, setStudentName] = useState('');

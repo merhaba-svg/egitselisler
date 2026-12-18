@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Programs from './pages/Programs';
@@ -41,6 +41,14 @@ import BNOPortfolioGuidePage from './pages/BNOPortfolioGuidePage';
 import BNOFamilyGuidePage from './pages/BNOFamilyGuidePage';
 import BNOCareerOrientationTestPage from './pages/BNOCareerOrientationTestPage';
 import AtolyelerWorkshopPage from './pages/AtolyelerWorkshopPage';
+
+// Eski BNO adresini korurken menüdeki giriş bağlantısını gerçek öğrenci girişine aç.
+const BnoAcademyEntry: React.FC = () => {
+  const location = useLocation();
+  return new URLSearchParams(location.search).get('login') === 'true'
+    ? <BasariAkademisi initialTab="portal" />
+    : <BNO />;
+};
 
 const App: React.FC = () => {
   return (
@@ -127,7 +135,7 @@ const App: React.FC = () => {
           <Route path="/programlar" element={<Programs />} />
           <Route path="/programlar/lgs-fixoku-kocluk" element={<LGSFixokuCoaching />} />
           <Route path="/bno-arsiv" element={<BNO />} />
-          <Route path="/bno-basari-akademisi" element={<BNO />} />
+          <Route path="/bno-basari-akademisi" element={<BnoAcademyEntry />} />
           <Route path="/yurt-disi-egitim" element={<YurtDisiEgitimPage />} />
           <Route path="/yurtdisi-egitim" element={<YurtDisiEgitimPage />} />
           <Route path="/programlar/yurt-disi-egitim" element={<YurtDisiEgitimPage />} />

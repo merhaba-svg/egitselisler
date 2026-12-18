@@ -238,8 +238,8 @@ const getLocalApps = () => {
 };
 
 // Main Component
-const BasariAkademisi: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'home' | 'hizliokuma' | 'test' | 'portal' | 'instagram' | 'fixoku' | 'admin'>('home');
+const BasariAkademisi: React.FC<{ initialTab?: 'home' | 'portal' }> = ({ initialTab = 'home' }) => {
+  const [activeTab, setActiveTab] = useState<'home' | 'hizliokuma' | 'test' | 'portal' | 'instagram' | 'fixoku' | 'admin'>(initialTab);
   const [isAdminMode, setIsAdminMode] = useState(false);
 
   // Hizli Okuma specific sub-states
