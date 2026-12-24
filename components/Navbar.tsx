@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
-  LogOut, User, ChevronDown, Zap, Atom, 
+  LogOut, User, ChevronDown, Atom,
   Compass, BookOpen, Sparkles, Theater, Globe, Award,
   GraduationCap, ArrowRight, ShieldCheck, Heart, Target, FileText, Calendar
 } from 'lucide-react';
@@ -49,23 +49,23 @@ const Navbar: React.FC = () => {
     }, 200);
   };
 
-  // 1. BNO ALT BAŞLIKLARI - TAM OLARAK BELİRTİLEN SIRAYLA 6 BAŞLIK
+  // BNO ana menüsünde masaüstü ve mobil için ortak alt başlıklar
   const bnoSubLinks = [
     {
       title: 'BNO KARİYER GELİŞİM PROGRAMLARI',
-      subtitle: 'Lise, Global ve LGS Kariyer Gelişim Programları & Paketleri',
+      subtitle: 'BNO ana sayfası, kariyer keşfi ve gelişim rehberleri',
       path: '/bno',
       icon: <Award className="w-5 h-5 text-brand-purple" />,
       badge: 'Programlar',
       badgeColor: 'bg-purple-100 text-brand-purple border-purple-200'
     },
     {
-      title: 'YOL HARİTAM',
-      subtitle: '8-12. sınıf öğrencileri için interaktif gelişim kontrol listesi',
-      path: '/bno/yol-haritam',
-      icon: <Target className="w-5 h-5 text-brand-orange" />,
-      badge: '8-12. Sınıf',
-      badgeColor: 'bg-orange-100 text-brand-orange border-orange-200'
+      title: 'BNO KOÇLUK VE GELİŞİM',
+      subtitle: 'Lise, Global ve LGS koçluk programlarının başlıkları ve ayrı detay sayfaları',
+      path: '/bno-kocluk-gelisim',
+      icon: <GraduationCap className="w-5 h-5 text-brand-purple" />,
+      badge: 'Koçluk',
+      badgeColor: 'bg-purple-100 text-brand-purple border-purple-200'
     },
     {
       title: 'ULUSLARARASI AKADEMİK PROGRAMLAR VE SINAV REHBERİ',
@@ -90,14 +90,6 @@ const Navbar: React.FC = () => {
       icon: <Heart className="w-5 h-5 text-rose-500" />,
       badge: 'Ebeveyn',
       badgeColor: 'bg-rose-100 text-rose-700 border-rose-200'
-    },
-    {
-      title: 'MESLEK VE YÖNELİM TESTİ',
-      subtitle: 'Kendini tanımakla başla: İlgi ve yönelim ön keşif çalışması',
-      path: '/bno/meslek-ve-yonelim-testi',
-      icon: <Compass className="w-5 h-5 text-amber-600" />,
-      badge: 'Test Çöz',
-      badgeColor: 'bg-amber-100 text-amber-800 border-amber-200'
     }
   ];
 
@@ -146,19 +138,18 @@ const Navbar: React.FC = () => {
   ];
 
   return (
-    <nav className="bg-white/95 backdrop-blur-md border-b border-brand-purple/10 fixed w-full z-50 transition-all duration-300 shadow-xs">
+    <nav className="site-navbar bg-white/95 backdrop-blur-md border-b border-brand-purple/10 fixed w-full z-50 transition-all duration-300 shadow-xs">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12">
         <div className="flex justify-between h-20 items-center">
           
           {/* Logo Alanı (Orijinal Logo Korundu) */}
           <Link to="/" className="flex-shrink-0 mr-4 sm:mr-6 flex items-center">
-            <Logo className="w-auto h-auto max-w-[180px] sm:max-w-[210px] md:max-w-[240px] lg:max-w-[260px] max-h-11 md:max-h-12" />
+             <Logo className="w-auto max-w-[140px] sm:max-w-[170px] lg:max-w-[200px] max-h-14 sm:max-h-16" />
           </Link>
 
           {/* Desktop Menü */}
-          <div className="hidden lg:flex items-center flex-grow justify-end gap-2 xl:gap-4">
-            
-            {/* 1. BNO – Büyüyünce Ne Olacaksın? (6 Alt Başlıklı Açılır Menü) */}
+          <div className="hidden xl:flex items-center flex-grow justify-end gap-1 2xl:gap-4">
+             {/* 1. BNO açılır menü */}
             <div 
               className="relative h-20 flex items-center"
               onMouseEnter={handleBnoMouseEnter}
@@ -167,23 +158,23 @@ const Navbar: React.FC = () => {
               <Link
                 to="/bno"
                 onClick={() => setIsBnoDropdownOpen(prev => !prev)}
-                className="flex items-center gap-1.5 py-2 px-3 rounded-2xl hover:bg-slate-50 transition-all text-slate-800 hover:text-brand-purple font-medium group cursor-pointer"
-                title="BNO – Büyüyünce Ne Olacaksın?"
+                className="flex items-center gap-1.5 py-2 px-3 rounded-2xl hover:bg-slate-50 transition-all text-slate-800 hover:text-brand-purple font-normal group cursor-pointer"
+                title="BNO- Büyüyünce Ne Olacaksın"
               >
                 <div className="flex flex-col items-start text-left">
                   <div className="flex items-center gap-1">
-                    <span className="text-sm xl:text-base font-black tracking-tight text-slate-900 group-hover:text-brand-purple transition-colors whitespace-nowrap">
-                      BNO – Büyüyünce Ne Olacaksın?
+                    <span className="text-[15px] 2xl:text-lg font-normal tracking-tight text-slate-900 group-hover:text-brand-purple transition-colors whitespace-nowrap">
+                      BNO- Büyüyünce Ne Olacaksın
                     </span>
                     <ChevronDown className={`w-3.5 h-3.5 text-slate-500 group-hover:text-brand-purple transition-transform duration-200 ${isBnoDropdownOpen ? 'rotate-180' : ''}`} />
                   </div>
-                  <span className="text-[10px] font-extrabold bg-gradient-to-r from-orange-500 via-amber-500 to-purple-600 bg-clip-text text-transparent tracking-tight whitespace-nowrap">
+                   <span className="text-[10px] font-normal bg-gradient-to-r from-orange-500 via-amber-500 to-purple-600 bg-clip-text text-transparent tracking-tight whitespace-nowrap">
                     Kariyer & Akademik Gelişim Platformu
                   </span>
                 </div>
               </Link>
 
-              {/* BNO 6 Alt Başlık Mega Dropdown */}
+               {/* BNO Alt Başlık Mega Dropdown */}
               {isBnoDropdownOpen && (
                 <div className="absolute top-full left-0 w-[460px] bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-3 grid grid-cols-1 gap-1.5 animate-in fade-in slide-in-from-top-2 duration-200 z-50">
                   <div className="px-3 py-2 border-b border-slate-100 mb-1 flex items-center justify-between">
@@ -234,6 +225,13 @@ const Navbar: React.FC = () => {
               )}
             </div>
 
+            <Link
+              to="/hizli-okuma-fixoku"
+              className="shrink-0 rounded-xl px-2.5 py-2 text-[15px] 2xl:text-lg font-normal text-slate-900 transition-colors hover:bg-slate-50 hover:text-brand-purple"
+            >
+              FIXOKU
+            </Link>
+
             {/* 2. ATÖLYELER ve WORKSHOP (Bağımsız Ana Menü Sekmesi) */}
             <div 
               className="relative h-20 flex items-center"
@@ -243,18 +241,15 @@ const Navbar: React.FC = () => {
               <Link
                 to="/atolyeler-ve-workshop"
                 onClick={() => setIsWorkshopDropdownOpen(prev => !prev)}
-                className="flex items-center gap-1.5 py-2 px-3 rounded-2xl hover:bg-slate-50 transition-all text-slate-800 hover:text-brand-purple font-medium text-sm xl:text-base group cursor-pointer"
+                 className="flex items-center gap-1.5 py-2 px-3 rounded-2xl hover:bg-slate-50 transition-all text-slate-800 hover:text-brand-purple font-medium text-sm 2xl:text-base group cursor-pointer"
               >
                 <div className="flex flex-col items-start text-left">
                   <div className="flex items-center gap-1">
-                    <span className="text-sm xl:text-base font-black tracking-tight text-slate-900 group-hover:text-brand-purple transition-colors whitespace-nowrap">
+                     <span className="text-[15px] 2xl:text-lg font-normal tracking-tight text-slate-900 group-hover:text-brand-purple transition-colors whitespace-nowrap">
                       Atölye Çalışmaları ve Workshoplar
                     </span>
                     <ChevronDown className={`w-3.5 h-3.5 text-slate-500 group-hover:text-brand-purple transition-transform duration-200 ${isWorkshopDropdownOpen ? 'rotate-180' : ''}`} />
                   </div>
-                  <span className="text-[10px] font-extrabold text-brand-orange tracking-tight whitespace-nowrap">
-                    BNO & Kariyer Deneyimleri
-                  </span>
                 </div>
               </Link>
 
@@ -308,8 +303,7 @@ const Navbar: React.FC = () => {
 
             {/* Diğer Standart Ana Menü Sekmeleri (Korundu) */}
             {[
-              { name: 'BLOG YAZILARI', path: '/blog' },
-              { name: 'Aday / Görüşme CRM', path: '/aday-crm' },
+              { name: 'Blog Yazıları', path: '/blog' },
               { name: 'İletişim', path: '/iletisim' },
             ].map((link) => (
               <div 
@@ -318,11 +312,7 @@ const Navbar: React.FC = () => {
               >
                 <Link
                   to={link.path}
-                  className={`${
-                    link.name === 'BLOG YAZILARI' 
-                    ? 'text-slate-900 font-bold hover:text-brand-purple transition-colors' 
-                    : 'text-slate-700 hover:text-brand-purple font-medium'
-                  } transition-all text-xs xl:text-sm whitespace-nowrap py-2 px-2 hover:scale-105 text-center`}
+                  className="text-slate-900 font-normal hover:text-brand-purple transition-all text-[15px] 2xl:text-base whitespace-nowrap py-2 px-2 hover:scale-105 text-center"
                 >
                   {link.name}
                 </Link>
@@ -335,7 +325,7 @@ const Navbar: React.FC = () => {
                 <>
                   <Link 
                     to="/ogrenci-portali" 
-                    className="bg-brand-purple text-white px-5 py-2.5 rounded-xl font-bold uppercase tracking-widest text-[10px] hover:bg-brand-orange transition-all shadow-md flex items-center gap-1.5"
+                    className="bg-brand-purple text-white px-5 py-2.5 rounded-xl font-normal uppercase tracking-widest text-xs hover:bg-brand-orange transition-all shadow-md flex items-center gap-1.5"
                   >
                     <User className="w-3.5 h-3.5" />
                     <span>PANELİM</span>
@@ -354,8 +344,8 @@ const Navbar: React.FC = () => {
                 </>
               ) : (
                 <Link 
-                  to="/bno-basari-akademisi?login=true" 
-                  className="border-2 border-brand-purple text-brand-purple px-5 py-2 rounded-xl font-bold uppercase tracking-widest text-[10px] hover:bg-brand-purple hover:text-white transition-all flex items-center gap-1.5"
+                  to="/aday-crm"
+                   className="border-2 border-brand-purple text-brand-purple px-5 py-2 rounded-xl font-normal uppercase tracking-widest text-xs hover:bg-brand-purple hover:text-white transition-all flex items-center gap-1.5"
                 >
                   <User className="w-3.5 h-3.5" />
                   <span>GİRİŞ YAP</span>
@@ -365,7 +355,7 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Mobil Menü Butonu */}
-          <div className="lg:hidden flex items-center">
+          <div className="xl:hidden flex items-center">
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="text-brand-purple p-3 hover:bg-brand-purple/5 rounded-2xl cursor-pointer"
@@ -383,10 +373,9 @@ const Navbar: React.FC = () => {
 
       {/* Mobil Menü Drawer */}
       {isOpen && (
-        <div className="lg:hidden bg-white border-b border-brand-purple/10 shadow-2xl py-6 absolute w-full max-h-[calc(100vh-80px)] overflow-y-auto">
+         <div className="xl:hidden bg-white border-b border-brand-purple/10 shadow-2xl py-6 absolute w-full max-h-[calc(100vh-80px)] overflow-y-auto">
           <div className="px-6 space-y-4">
-            
-            {/* 1. Mobil BNO Açılır Akordeon (Tam 6 Alt Başlık Sırasıyla) */}
+             {/* 1. Mobil BNO Açılır Akordeon */}
             <div className="p-4 rounded-2xl bg-purple-50/90 border border-purple-200/90 space-y-3">
               <button
                 type="button"
@@ -394,13 +383,13 @@ const Navbar: React.FC = () => {
                 className="w-full flex items-center justify-between text-left"
               >
                 <div>
-                  <div className="text-base font-black text-slate-950 flex items-center gap-2">
-                    <span>BNO – Büyüyünce Ne Olacaksın?</span>
+                   <div className="text-base sm:text-lg font-normal text-slate-950 flex items-center gap-2">
+                     <span>BNO- Büyüyünce Ne Olacaksın</span>
                     <span className="px-2 py-0.5 rounded-full bg-brand-purple text-white text-[9px] font-black">
-                      6 ALAN
+                       {bnoSubLinks.length} ALAN
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-brand-purple mt-0.5">
+                   <div className="text-xs font-normal text-brand-purple mt-0.5">
                     Kariyer & Akademik Gelişim
                   </div>
                 </div>
@@ -434,6 +423,15 @@ const Navbar: React.FC = () => {
               )}
             </div>
 
+            <Link
+              to="/hizli-okuma-fixoku"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-lg font-normal text-slate-900 hover:border-brand-purple"
+            >
+              FIXOKU
+              <ArrowRight className="ml-auto h-4 w-4" />
+            </Link>
+
             {/* 2. Mobil ATÖLYELER ve WORKSHOP Açılır Akordeon */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
               <button
@@ -442,11 +440,11 @@ const Navbar: React.FC = () => {
                 className="w-full flex items-center justify-between text-left"
               >
                 <div>
-                  <div className="text-base font-black text-slate-950">
-                    Atölye Çalışmaları ve Workshoplar
-                  </div>
-                  <div className="text-xs font-bold text-brand-orange">
-                    BNO Atölyeleri & Bir Gün Bir Meslek
+                   <div className="text-base sm:text-lg font-normal text-slate-950">
+                     Atölye Çalışmaları ve Workshoplar
+                   </div>
+                   <div className="text-xs font-normal text-brand-orange">
+                     BNO Atölyeleri & Bir Gün Bir Meslek
                   </div>
                 </div>
                 <ChevronDown className={`w-5 h-5 text-slate-600 transition-transform ${isMobileWorkshopOpen ? 'rotate-180' : ''}`} />
@@ -476,15 +474,14 @@ const Navbar: React.FC = () => {
 
             {/* Standart Linkler */}
             {[
-              { name: 'BLOG YAZILARI', path: '/blog' },
-              { name: 'Aday / Görüşme CRM', path: '/aday-crm' },
+              { name: 'Blog Yazıları', path: '/blog' },
               { name: 'İletişim', path: '/iletisim' },
             ].map((link) => (
               <div key={link.name} className="py-2 border-b border-slate-100">
                 <Link
                   to={link.path}
                   onClick={() => setIsOpen(false)}
-                  className="text-base font-bold text-slate-800 hover:text-brand-purple block"
+                   className="text-lg font-normal text-slate-800 hover:text-brand-purple block"
                 >
                   {link.name}
                 </Link>
@@ -498,7 +495,7 @@ const Navbar: React.FC = () => {
                   <Link 
                     to="/ogrenci-portali" 
                     onClick={() => setIsOpen(false)}
-                    className="w-full bg-brand-purple text-white py-3.5 rounded-2xl font-bold uppercase tracking-widest text-xs text-center shadow-lg"
+                     className="w-full bg-brand-purple text-white py-3.5 rounded-2xl font-normal uppercase tracking-widest text-xs text-center shadow-lg"
                   >
                     ÖĞRENCİ PANELİ
                   </Link>
@@ -517,11 +514,11 @@ const Navbar: React.FC = () => {
                 </div>
               ) : (
                 <Link 
-                  to="/bno-basari-akademisi?login=true" 
+                  to="/aday-crm"
                   onClick={() => setIsOpen(false)}
-                  className="w-full bg-brand-purple text-white py-3.5 rounded-2xl font-bold uppercase tracking-widest text-xs text-center block shadow-lg"
+                   className="w-full bg-brand-purple text-white py-3.5 rounded-2xl font-normal uppercase tracking-widest text-xs text-center block shadow-lg"
                 >
-                  ÖĞRENCİ GİRİŞİ
+                  GİRİŞ YAP
                 </Link>
               )}
             </div>

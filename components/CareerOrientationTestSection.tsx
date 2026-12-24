@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Compass, Brain, Target, Sparkles, CheckCircle2, AlertCircle, 
   ArrowRight, ArrowLeft, RotateCcw, Check, Zap, Download, Award, 
@@ -9,7 +9,8 @@ import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid 
 } from 'recharts';
 import EnneagramChart from './EnneagramChart';
-import { LeadCrmService } from '../services/leadCrmService';
+import { StudentRecord } from '../types/studentCrm';
+import { studentCrmClient } from '../services/studentCrmClient';
 
 // --- EĞİTSEL İŞLER AKADEMİSİ: MESLEK VE ÖĞRENCİ YÖNELİMLERİ TESTİ (DENGE VE KİMLİK MODELİ™) ---
 export interface QuestionItem {
@@ -183,17 +184,53 @@ const TYPE_DETAILS: Record<number, {
   }
 };
 
-export const CareerOrientationTestSection: React.FC = () => {
-  const [step, setStep] = useState<'intro' | 'test' | 'loading' | 'results'>('intro');
+export type CareerOrientationReport = {
+  topType: number;
+  secondType: number;
+  izotomiData: { name: string; score: number }[];
+  enneagramScores: { type: string; score: number; fullType: number }[];
+  learningStyle: string;
+  motivationSummary: string;
+  beliefSummary: string;
+  details: typeof TYPE_DETAILS[1];
+  date: string;
+};
+
+const CAREER_SUGGESTION_NOTE = 'Not: Bu meslekler yalnızca test sonuçlarına dayalı önerilerdir; kesin bir yönlendirme veya mesleki uygunluk değerlendirmesi değildir. İlgi alanların, deneyimlerin ve uzman görüşüyle birlikte değerlendirilmelidir.';
+const CAREER_INTRO = 'Senin mizacına göre uygun olan meslekler aşağıda belirtilmiştir.';
+
+const getStudentSummary = (report: CareerOrientationReport, studentName: string) => {
+  const sortedBalance = [...report.izotomiData].sort((a, b) => b.score - a.score);
+  const strongest = sortedBalance[0];
+  const focus = sortedBalance[sortedBalance.length - 1];
+  return `${studentName.trim() || 'Sevgili öğrenci'}, verdiğin yanıtlara göre ${report.details.name} mizacının özellikleri öne çıkıyor. ${report.details.desc} Güçlü yönlerin arasında ${report.details.strengths.slice(0, 2).join(' ve ')} yer alıyor. ${strongest ? `${strongest.name} alanındaki yanıtların dikkat çekiyor. ` : ''}${focus && focus.name !== strongest?.name ? `${focus.name} alanını ise kendi hızında geliştirmeye odaklanabilirsin. ` : ''}Öğrenirken ${report.learningStyle.toLocaleLowerCase('tr-TR')} yöntemler sana yardımcı olabilir. Bu sonuçlar geleceğini belirlemez; kendini tanıman ve farklı alanları deneyerek karar vermen için bir başlangıç noktası sunar. ${CAREER_INTRO}`;
+};
+
+type CareerOrientationTestProps = {
+  crmStudent?: StudentRecord;
+  initialReport?: CareerOrientationReport;
+  completionOnly?: boolean;
+  initialContact?: {
+    studentName: string;
+    parentPhone: string;
+    studentEmail: string;
+    classLevel: string;
+    schoolName: string;
+  };
+  onComplete?: (answers: Record<number, number>, report: CareerOrientationReport) => Promise<void>;
+};
+
+export const CareerOrientationTestSection: React.FC<CareerOrientationTestProps> = ({ crmStudent, initialReport, initialContact, onComplete, completionOnly = false }) => {
+  const [step, setStep] = useState<'intro' | 'test' | 'loading' | 'results'>(initialReport ? 'results' : crmStudent ? 'test' : 'intro');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   
   // Öğrenci / İletişim Bilgileri
-  const [studentName, setStudentName] = useState('');
-  const [parentPhone, setParentPhone] = useState('');
-  const [studentEmail, setStudentEmail] = useState('');
-  const [classLevel, setClassLevel] = useState('11. Sınıf');
-  const [schoolName, setSchoolName] = useState('');
+  const [studentName, setStudentName] = useState(crmStudent ? `${crmStudent.first_name} ${crmStudent.last_name}` : initialContact?.studentName || '');
+  const [parentPhone, setParentPhone] = useState(crmStudent?.parent_phone || initialContact?.parentPhone || '');
+  const [studentEmail, setStudentEmail] = useState(crmStudent?.email || crmStudent?.parent_email || initialContact?.studentEmail || '');
+  const [classLevel, setClassLevel] = useState(initialContact?.classLevel || (crmStudent?.grade ? `${crmStudent.grade}. Sınıf` : 'Belirtilmedi'));
+  const [schoolName, setSchoolName] = useState(initialContact?.schoolName || '');
   const [validationError, setValidationError] = useState('');
 
   // Paylaşım ve Rapor Modalları
@@ -202,19 +239,78 @@ export const CareerOrientationTestSection: React.FC = () => {
   const [customEmail, setCustomEmail] = useState('');
 
   // Rapor Sonucu
-  const [report, setReport] = useState<{
-    topType: number;
-    secondType: number;
-    izotomiData: { name: string; score: number }[];
-    enneagramScores: { type: string; score: number; fullType: number }[];
-    learningStyle: string;
-    motivationSummary: string;
-    beliefSummary: string;
-    details: typeof TYPE_DETAILS[1];
-    date: string;
-  } | null>(null);
+  const [report, setReport] = useState<CareerOrientationReport | null>(initialReport || null);
+  const [crmSaveState, setCrmSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [publicSaveState, setPublicSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  const savePublicReport = async (finalAnswers: Record<number, number>, finalReport: CareerOrientationReport) => {
+    if (crmStudent || initialReport) return;
+    setPublicSaveState('saving');
+    if (!studentCrmClient) {
+      setPublicSaveState('error');
+      return;
+    }
+    try {
+      const { error } = await studentCrmClient.from('crm_public_career_tests').insert({
+        student_name: studentName.trim(),
+        parent_phone: parentPhone.trim(),
+        student_email: studentEmail.trim(),
+        class_level: classLevel,
+        school_name: schoolName.trim(),
+        answers: finalAnswers,
+        report: finalReport,
+      });
+      if (error) throw error;
+      setPublicSaveState('saved');
+    } catch (error) {
+      console.error('BNO test raporu kaydedilemedi:', error);
+      setPublicSaveState('error');
+    }
+  };
+
+  useEffect(() => {
+    if (!crmStudent) return;
+    setAnswers({});
+    setCurrentIdx(0);
+    setReport(initialReport || null);
+    setCrmSaveState('idle');
+    setStep(initialReport ? 'results' : 'test');
+    setStudentName(`${crmStudent.first_name} ${crmStudent.last_name}`);
+    setParentPhone(crmStudent.parent_phone || '');
+    setStudentEmail(crmStudent.email || crmStudent.parent_email || '');
+    setClassLevel(crmStudent.grade ? `${crmStudent.grade}. Sınıf` : 'Belirtilmedi');
+  }, [crmStudent?.id, initialReport]);
+
+  useEffect(() => {
+    if (crmStudent || !initialReport || !initialContact) return;
+    setStudentName(initialContact.studentName);
+    setParentPhone(initialContact.parentPhone);
+    setStudentEmail(initialContact.studentEmail);
+    setClassLevel(initialContact.classLevel);
+    setSchoolName(initialContact.schoolName);
+    setReport(initialReport);
+    setStep('results');
+    setShareModal(null);
+  }, [crmStudent, initialReport, initialContact?.studentName, initialContact?.parentPhone,
+    initialContact?.studentEmail, initialContact?.classLevel, initialContact?.schoolName]);
+
+  const saveCrmReport = async (finalAnswers: Record<number, number>, finalReport: CareerOrientationReport) => {
+    if (!crmStudent || !onComplete) return;
+    setCrmSaveState('saving');
+    try {
+      await onComplete(finalAnswers, finalReport);
+      setCrmSaveState('saved');
+    } catch (error) {
+      console.error('CRM test kaydı başarısız:', error);
+      setCrmSaveState('error');
+    }
+  };
 
   const startTest = () => {
+    if (crmStudent) {
+      setStep('test');
+      return;
+    }
     if (!studentName.trim()) {
       setValidationError('Lütfen devam etmek için öğrencinin adını ve soyadını girin.');
       return;
@@ -310,61 +406,40 @@ export const CareerOrientationTestSection: React.FC = () => {
     };
 
     // CRM Lead otomatik kayıt
-    try {
-      const nameParts = studentName.trim().split(' ');
-      const firstName = nameParts[0] || studentName.trim();
-      const lastName = nameParts.slice(1).join(' ') || '';
-
-      LeadCrmService.createLead({
-        studentFirstName: firstName,
-        studentLastName: lastName,
-        classLevel: (classLevel.includes('9') ? '9. Sınıf' : classLevel.includes('8') ? '8. Sınıf' : classLevel.includes('10') ? '10. Sınıf' : classLevel.includes('11') ? '11. Sınıf' : classLevel.includes('12') ? '12. Sınıf' : 'Diğer') as any,
-        school: schoolName.trim(),
-        parentName: `${firstName} Velisi`,
-        parentRelation: 'Diğer',
-        parentPhone: parentPhone.trim(),
-        whatsappPhone: parentPhone.trim(),
-        parentEmail: studentEmail.trim() || undefined,
-        preferredContactChannel: 'WhatsApp',
-        interestedPrograms: ['Kariyer Danışmanlığı', 'Öğrenci Koçluğu'],
-        studentNeeds: ['Meslek seçimi konusunda kararsız', 'Üniversite bölümü konusunda kararsız'],
-        leadSource: 'Web Sitesi',
-        initialContactDate: new Date().toISOString().split('T')[0],
-        initialContactChannel: 'Web Sitesi Formu',
-        initialContactInitiator: 'Web Formu Geldi',
-        leadStatus: 'Yeni Aday',
-        leadTemperature: 'Sıcak',
-        lastCallNote: `[BNO MESLEK & ÖĞRENCİ YÖNELİMLERİ TESTİ SONUCU]\nÖğrenci: ${studentName}\nOkul: ${schoolName || 'Belirtilmedi'} | Sınıf: ${classLevel}\nBaskın Mizaç: Tip ${topType} (${typeDetails.name})\nİkincil Mizaç: Tip ${secondType}\nÖnerilen Alanlar: ${typeDetails.careers.join(', ')}\nÖğrenme Stili: ${learningStyle}`
-      });
-    } catch (e) {
-      console.warn("Lead CRM save notification:", e);
-    }
-
     setTimeout(() => {
       setReport(finalReport);
       setStep('results');
+      void saveCrmReport(finalAnswers, finalReport);
+      void savePublicReport(finalAnswers, finalReport);
     }, 800);
   };
 
   const handleReset = () => {
     setAnswers({});
     setCurrentIdx(0);
-    setStep('intro');
+    setStep(crmStudent ? 'test' : 'intro');
     setReport(null);
     setShareModal(null);
+    setCrmSaveState('idle');
+    setPublicSaveState('idle');
   };
 
   // --- TEMİZ YAZDIRILABİLİR HTML OLUŞTURUCU ---
   const generatePrintableHtml = () => {
     if (!report) return '';
-    const dateStr = report.date || new Date().toLocaleDateString('tr-TR');
+    // Public submissions are untrusted: never interpolate raw values into
+    // the document written to the print iframe.
+    const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char] || char));
+    const dateStr = escapeHtml(report.date || new Date().toLocaleDateString('tr-TR'));
     const refCode = `BNO-${Date.now().toString().slice(-6)}`;
 
     return `<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>${studentName} - BNO Öğrenci Yönelim & Kariyer Raporu</title>
+  <title>${escapeHtml(studentName)} - BNO Öğrenci Yönelim & Kariyer Raporu</title>
   <style>
     @page {
       size: A4 portrait;
@@ -578,15 +653,15 @@ export const CareerOrientationTestSection: React.FC = () => {
   <div class="meta-grid">
     <div class="meta-item">
       <strong>Öğrenci Adı Soyadı</strong>
-      <span>${studentName}</span>
+       <span>${escapeHtml(studentName)}</span>
     </div>
     <div class="meta-item">
       <strong>Sınıf & Okul</strong>
-      <span>${classLevel} ${schoolName ? `• ${schoolName}` : ''}</span>
+       <span>${escapeHtml(classLevel)} ${schoolName ? `• ${escapeHtml(schoolName)}` : ''}</span>
     </div>
     <div class="meta-item">
       <strong>İletişim / Tel</strong>
-      <span>${parentPhone}</span>
+       <span>${escapeHtml(parentPhone)}</span>
     </div>
     <div class="meta-item">
       <strong>Rapor Tarihi / No</strong>
@@ -596,11 +671,11 @@ export const CareerOrientationTestSection: React.FC = () => {
 
   <div class="highlight-card">
     <div style="display: flex; justify-content: space-between; align-items: center;">
-      <div class="highlight-title">Baskın Mizaç: Tip ${report.topType} — ${report.details.name}</div>
-      <span class="badge">${report.details.tag}</span>
+       <div class="highlight-title">Baskın Mizaç: Tip ${escapeHtml(report.topType)} — ${escapeHtml(report.details.name)}</div>
+       <span class="badge">${escapeHtml(report.details.tag)}</span>
     </div>
-    <div class="highlight-desc"><strong>Karakter Dinamiği:</strong> ${report.details.desc}</div>
-    <div class="highlight-desc" style="margin-top: 2px;"><strong>Temel Motivasyon:</strong> ${report.details.motivation}</div>
+     <div class="highlight-desc"><strong>Karakter Dinamiği:</strong> ${escapeHtml(report.details.desc)}</div>
+     <div class="highlight-desc" style="margin-top: 2px;"><strong>Temel Motivasyon:</strong> ${escapeHtml(report.details.motivation)}</div>
   </div>
 
   <div class="two-col">
@@ -614,19 +689,19 @@ export const CareerOrientationTestSection: React.FC = () => {
         <tbody>
           ${report.izotomiData.map(item => `
             <tr>
-              <td style="font-weight: 700; width: 45%;">${item.name}</td>
+               <td style="font-weight: 700; width: 45%;">${escapeHtml(item.name)}</td>
               <td style="width: 40%;">
                 <div class="bar-container">
-                  <div class="bar-fill" style="width: ${Math.min(100, Math.round((item.score / 15) * 100))}%;"></div>
+                   <div class="bar-fill" style="width: ${Math.max(0, Math.min(100, Math.round((Number(item.score) / 15) * 100) || 0))}%;"></div>
                 </div>
               </td>
-              <td style="font-weight: 800; text-align: right; width: 15%;">${item.score}/15</td>
+               <td style="font-weight: 800; text-align: right; width: 15%;">${escapeHtml(item.score)}/15</td>
             </tr>
           `).join('')}
         </tbody>
       </table>
       <div style="margin-top: 6px; font-size: 7.5pt; color: #475569; background: #fff7ed; padding: 6px 8px; border-radius: 6px; border: 1px solid #ffedd5;">
-        <strong>Öğrenme Stili:</strong> ${report.learningStyle}
+         <strong>Öğrenme Stili:</strong> ${escapeHtml(report.learningStyle)}
       </div>
     </div>
 
@@ -638,30 +713,36 @@ export const CareerOrientationTestSection: React.FC = () => {
       <div class="list-box" style="margin-bottom: 6px;">
         <strong style="color: #047857; font-size: 7.5pt; text-transform: uppercase;">Öne Çıkan Güçlü Yönler:</strong>
         <ul style="margin-top: 3px;">
-          ${report.details.strengths.slice(0, 3).map(s => `<li>${s}</li>`).join('')}
+           ${report.details.strengths.slice(0, 3).map(s => `<li>${escapeHtml(s)}</li>`).join('')}
         </ul>
       </div>
       <div class="list-box">
         <strong style="color: #b45309; font-size: 7.5pt; text-transform: uppercase;">Gelişime Açık Kritik Alanlar:</strong>
         <ul style="margin-top: 3px;">
-          ${report.details.growth.slice(0, 3).map(g => `<li>${g}</li>`).join('')}
+           ${report.details.growth.slice(0, 3).map(g => `<li>${escapeHtml(g)}</li>`).join('')}
         </ul>
       </div>
     </div>
   </div>
 
+  <div style="margin-top: 8px; padding: 10px 12px; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; break-inside: avoid;">
+    <strong style="display: block; color: #4c1d95; font-size: 9pt; margin-bottom: 4px;">${escapeHtml(studentName)} • Genel Durum Özeti</strong>
+    <p style="font-size: 8pt; line-height: 1.5; margin: 0;">${escapeHtml(getStudentSummary(report, studentName))}</p>
+  </div>
+
   <div class="section-title" style="margin-top: 8px;">
-    <span>Mizaca ve İlgiye En Uygun 10 Meslek ve Lisans Rotası</span>
+    <span>Mizaca Göre Önerilen Meslek ve Lisans Rotaları</span>
     <span class="badge">Kariyer Atlası Entegrasyonu</span>
   </div>
   <div class="careers-grid">
     ${report.details.careers.map((career, idx) => `
       <div class="career-chip">
         <span class="career-num">${idx + 1}</span>
-        <span>${career}</span>
+         <span>${escapeHtml(career)}</span>
       </div>
     `).join('')}
   </div>
+  <p style="font-size: 7pt; color: #64748b; line-height: 1.4; margin: 6px 0 0;">${escapeHtml(CAREER_SUGGESTION_NOTE)}</p>
 
   <div style="margin-top: 12px; background: #0f172a; color: #f8fafc; border-radius: 8px; padding: 10px 14px; font-size: 8pt;">
     <strong style="color: #fb923c; display: block; margin-bottom: 2px; font-size: 8.5pt;">BNO (Büyüyünce Ne Olacaksın?) Akademik Yol Haritası Önerisi:</strong>
@@ -831,9 +912,14 @@ ${report.details.strengths.map(s => `• ${s}`).join('\n')}
 ${report.details.growth.map(g => `• ${g}`).join('\n')}
 
 ========================================
-5. MİZACA UYGUN MESLEK VE BÖLÜM ROTALARI
+5. ${studentName.toLocaleUpperCase('tr-TR')} - GENEL DURUM ÖZETİ
 ========================================
+${getStudentSummary(report, studentName)}
+
+MİZACA GÖRE ÖNERİLEN MESLEK VE BÖLÜM ROTALARI
 ${report.details.careers.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+
+${CAREER_SUGGESTION_NOTE}
 
 ========================================
 BNO AKADEMİK HAZIRLIK VE YOL HARİTASI
@@ -860,6 +946,30 @@ Web: https://egitselisler.com/bno
     setCopySuccess(true);
     setTimeout(() => setCopySuccess(false), 2500);
   };
+
+  if (crmStudent && completionOnly && step === 'results' && report) return (
+    <section className="mx-auto max-w-xl px-4 py-20 text-center">
+      <div role="status" className="rounded-3xl border border-purple-100 bg-white p-8 shadow-sm">
+        <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-emerald-600" />
+        <h2 className="text-3xl font-black text-slate-900">
+          {crmSaveState === 'saved' ? 'Test bitti' : 'Test tamamlandı'}
+        </h2>
+        <p className="mt-3 text-sm text-slate-600">
+          {crmSaveState === 'saved'
+            ? 'Sonuç kaydedildi. Yönetici öğrenci dosyasındaki Yönelim Testi bölümünden raporu görebilir.'
+            : crmSaveState === 'error'
+              ? 'Rapor kaydedilemedi. Kaydetmeyi tekrar denemeden bu sayfadan ayrılmayın.'
+              : 'Sonuç öğrenci dosyasına kaydediliyor…'}
+        </p>
+        {crmSaveState === 'error' && (
+          <button type="button" onClick={() => { void saveCrmReport(answers, report); }}
+            className="mt-5 rounded-xl bg-brand-purple px-5 py-3 text-sm font-bold text-white">
+            Kaydetmeyi Tekrar Dene
+          </button>
+        )}
+      </div>
+    </section>
+  );
 
   return (
     <section id="meslek-ve-ogrenci-yonelim-testi" className="py-20 bg-gradient-to-b from-slate-50 via-white to-purple-50/40 border-t border-slate-200 scroll-mt-20">
@@ -1019,7 +1129,7 @@ Web: https://egitselisler.com/bno
                   onClick={startTest}
                   className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-purple via-purple-700 to-brand-orange text-white text-xs font-black uppercase tracking-wider shadow-lg hover:shadow-xl hover:opacity-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Testi Başlat ({QUESTIONS.length} Soru)</span>
+                  <span>TESTE BAŞLA ({QUESTIONS.length} Soru)</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -1118,6 +1228,34 @@ Web: https://egitselisler.com/bno
         {/* 4. DETAYLI SONUÇ RAPORU */}
         {step === 'results' && report && (
           <div className="space-y-8 animate-fade-in-up">
+            {!crmStudent && !initialReport && (
+              <div role="status" className={`rounded-xl border p-4 text-sm font-bold ${
+                publicSaveState === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              }`}>
+                {publicSaveState === 'saving' ? 'Raporunuz kaydediliyor…'
+                  : publicSaveState === 'saved' ? 'Raporunuz kaydedildi. Eğitim danışmanınız sonuca ulaşabilir.'
+                  : publicSaveState === 'error' ? 'Rapor kaydedilemedi. Sayfadan ayrılmadan tekrar deneyin.'
+                  : 'Rapor hazırlanıyor…'}
+                {publicSaveState === 'error' && (
+                  <button type="button" onClick={() => { void savePublicReport(answers, report); }}
+                    className="ml-3 underline">Kaydetmeyi Tekrar Dene</button>
+                )}
+              </div>
+            )}
+            {crmStudent && (
+              <div role="status" className={`rounded-xl border p-4 text-sm font-bold ${
+                crmSaveState === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              }`}>
+                {crmSaveState === 'saving' ? 'Rapor öğrenci kaydına kaydediliyor…'
+                  : crmSaveState === 'saved' || initialReport ? 'Rapor öğrenci kaydında saklanıyor.'
+                  : crmSaveState === 'error' ? 'Rapor Supabase’e kaydedilemedi. Sayfadan ayrılmadan tekrar deneyin.'
+                  : 'Rapor hazırlanıyor…'}
+                {crmSaveState === 'error' && (
+                  <button type="button" onClick={() => { void saveCrmReport(answers, report); }}
+                    className="ml-3 underline">Kaydetmeyi Tekrar Dene</button>
+                )}
+              </div>
+            )}
             
             {/* Üst Tebrik & Eylem Kartı */}
             <div className="bg-gradient-to-br from-purple-950 via-slate-900 to-purple-900 text-white rounded-3xl p-8 sm:p-10 shadow-2xl border border-purple-800 text-left relative overflow-hidden">
@@ -1291,6 +1429,12 @@ Web: https://egitselisler.com/bno
               </div>
             </div>
 
+            {/* Öğrenciye özel genel değerlendirme */}
+            <div className="rounded-3xl border border-purple-200 bg-purple-50/70 p-8 text-left shadow-xs">
+              <h4 className="mb-3 text-xl font-black text-brand-purple">{studentName} • Genel Durum Özeti</h4>
+              <p className="text-sm leading-7 text-slate-800">{getStudentSummary(report, studentName)}</p>
+            </div>
+
             {/* Önerilen Meslek Rotaları */}
             <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xs text-left space-y-6">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
@@ -1300,10 +1444,10 @@ Web: https://egitselisler.com/bno
                     <span>Kariyer Atlası Entegrasyonu</span>
                   </div>
                   <h4 className="text-xl sm:text-2xl font-black text-slate-900">
-                    Mizaca & İlgiye Uygun Meslek ve Bölüm Rotaları
+                    Mizaca Göre Önerilen Meslek ve Bölüm Rotaları
                   </h4>
                   <p className="text-xs text-slate-500 font-medium mt-1">
-                    Öğrencinin mizaç özellikleri, analitik gücü ve çalışma doyumuna göre öne çıkan disiplinler:
+                     Test yanıtlarına göre değerlendirebileceğin alanlar:
                   </p>
                 </div>
               </div>
@@ -1323,11 +1467,12 @@ Web: https://egitselisler.com/bno
                       </h5>
                     </div>
                     <span className="text-[10px] font-bold text-brand-purple uppercase tracking-wider mt-4">
-                      Yüksek Mizaç Uyumu
+                       Meslek Önerisi
                     </span>
                   </div>
                 ))}
               </div>
+              <p className="text-[11px] leading-relaxed text-slate-500">{CAREER_SUGGESTION_NOTE}</p>
 
               {/* BNO Koçluk Çağrısı ve Hızlı Paylaşım Barı */}
               <div className="mt-8 p-6 sm:p-8 rounded-3xl bg-slate-900 text-white flex flex-col lg:flex-row items-center justify-between gap-6 border border-slate-800">
@@ -1587,6 +1732,9 @@ Web: https://egitselisler.com/bno
                   Kapat
                 </button>
               </div>
+              <p className="text-xs text-slate-500">
+                Rapor metniyle bir e-posta taslağı açılır; göndermeden önce alıcıyı kontrol edip Gönder'e basmanız gerekir. PDF eklemek için raporu ayrıca PDF olarak kaydedin.
+              </p>
             </div>
           </div>
         </div>
@@ -1711,6 +1859,11 @@ Web: https://egitselisler.com/bno
                   </div>
                 </div>
 
+                <div className="rounded-xl border border-purple-200 bg-purple-50/70 p-3">
+                  <strong className="mb-1 block text-xs text-purple-950">{studentName} • Genel Durum Özeti</strong>
+                  <p className="text-[11px] leading-relaxed text-slate-700">{getStudentSummary(report, studentName)}</p>
+                </div>
+
                 {/* Önerilen Meslekler */}
                 <div className="space-y-2">
                   <span className="text-xs font-black text-purple-950 uppercase block border-b border-slate-100 pb-1">
@@ -1724,6 +1877,7 @@ Web: https://egitselisler.com/bno
                       </div>
                     ))}
                   </div>
+                  <p className="text-[10px] leading-relaxed text-slate-500">{CAREER_SUGGESTION_NOTE}</p>
                 </div>
 
                 {/* BNO Yol Haritası */}

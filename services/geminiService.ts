@@ -2,7 +2,13 @@
 import { GoogleGenAI } from "@google/genai";
 import { WeeklyTracking, Goal, AIAnalysis, CareerDiscovery, CareerAIAnalysis } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+const getAI = () => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("Gemini API anahtarı tanımlı değil.");
+  }
+  return new GoogleGenAI({ apiKey });
+};
 
 export const analyzeWeeklyProgress = async (
   currentTracking: WeeklyTracking,
@@ -43,7 +49,7 @@ export const analyzeWeeklyProgress = async (
   `;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAI().models.generateContent({
       model,
       contents: [{ parts: [{ text: prompt }] }],
       config: {
@@ -97,7 +103,7 @@ export const analyzeCareerDiscovery = async (
   `;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAI().models.generateContent({
       model,
       contents: [{ parts: [{ text: prompt }] }],
       config: {

@@ -1,20 +1,11 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { 
   Sparkles, Compass, Users, Clock, Award, Target, BookOpen, 
   ArrowRight, CheckCircle2, Calendar, Check, X, Phone, User, MessageCircle 
 } from 'lucide-react';
 import { LeadCrmService } from '../services/leadCrmService';
-
-interface BNOWorkshopItem {
-  id: string;
-  title: string;
-  desc: string;
-  targetGroup: string;
-  format: string;
-  skills: string[];
-  status: string;
-}
+import WorkshopsExperiencesSection from '../components/bno/WorkshopsExperiencesSection';
 
 interface CareerWorkshopItem {
   id: string;
@@ -27,45 +18,6 @@ interface CareerWorkshopItem {
   keySkills: string[];
   status: string;
 }
-
-const BNO_WORKSHOPS: BNOWorkshopItem[] = [
-  {
-    id: 'bno-kesif',
-    title: 'BNO – Büyüyünce Ne Olacaksın? Meslek Keşif Atölyesi',
-    desc: 'Öğrencilerin ilgi alanlarını, güçlü yönlerini ve farklı meslek seçeneklerini keşfetmeye yönelik çevrim içi grup çalışması.',
-    targetGroup: '8-12. Sınıf Öğrencileri',
-    format: 'Çevrim İçi İnteraktif Grup Atölyesi',
-    skills: ['Mizaç Farkındalığı', 'Kariyer Haritalama', 'Geleceğin Becerileri'],
-    status: 'Ön Başvuru Açık'
-  },
-  {
-    id: 'kendini-ifade',
-    title: 'Kendini İfade Atölyesi',
-    desc: 'İletişim, sunum, kendini ifade etme ve özgüven becerilerini geliştirmeye yönelik çalışmalar.',
-    targetGroup: 'Ortaokul ve Lise Grupları',
-    format: 'İnteraktif Pratik ve Sahne Çalışması',
-    skills: ['Topluluk Önünde Konuşma', 'Beden Dili', 'Özgüven & Diksiyon'],
-    status: 'Ön Başvuru Açık'
-  },
-  {
-    id: 'zaman-yonetimi',
-    title: 'Zaman Yönetimi ve Verimli Öğrenme Atölyesi',
-    desc: 'Öncelik belirleme, çalışma planı hazırlama, dikkat ve odaklanma becerileri.',
-    targetGroup: 'LGS ve YKS Hazırlık Grupları',
-    format: 'Metodolojik Uygulama & Takip',
-    skills: ['Pomodoro & Blok Çalışma', 'Ertelemeyi Yenme', 'Dikkat Yönetimi'],
-    status: 'Ön Başvuru Açık'
-  },
-  {
-    id: 'portfolyo-proje',
-    title: 'Portfolyo ve Kişisel Proje Atölyesi',
-    desc: 'Öğrencilerin ilgi alanlarına uygun kişisel, sosyal ve akademik projeler geliştirmelerine yönelik çalışmalar.',
-    targetGroup: '9-12. Sınıf Lise Öğrencileri',
-    format: 'Proje Mentörlüğü & Arşivleme',
-    skills: ['Fikir Tasarımı', 'Sosyal Sorumluluk', 'Yansıtıcı Yazarlık'],
-    status: 'Ön Başvuru Açık'
-  }
-];
 
 const CAREER_WORKSHOPS: CareerWorkshopItem[] = [
   {
@@ -137,14 +89,35 @@ const CAREER_WORKSHOPS: CareerWorkshopItem[] = [
 ];
 
 const AtolyelerWorkshopPage: React.FC = () => {
-  const [selectedWorkshop, setSelectedWorkshop] = useState<CareerWorkshopItem | BNOWorkshopItem | null>(null);
+  const location = useLocation();
+  const [selectedWorkshop, setSelectedWorkshop] = useState<Pick<CareerWorkshopItem, 'title' | 'targetGroup' | 'format' | 'desc'> | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [studentName, setStudentName] = useState('');
   const [parentPhone, setParentPhone] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const handleOpenModal = (workshop: CareerWorkshopItem | BNOWorkshopItem) => {
+  useEffect(() => {
+    if (!location.hash) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [location.hash]);
+
+  const handleOpenModal = (workshop: CareerWorkshopItem) => {
     setSelectedWorkshop(workshop);
+    setSubmitted(false);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenBNOConsultation = (title = 'BNO Atölye Ön Talebi') => {
+    setSelectedWorkshop({
+      title,
+      targetGroup: 'Öğrenciler',
+      format: 'Ön talep',
+      desc: 'Atölye takvimi ve katılım bilgileri için iletişim bilgilerinizi bırakın.'
+    });
+    setSubmitted(false);
     setIsModalOpen(true);
   };
 
@@ -210,98 +183,30 @@ const AtolyelerWorkshopPage: React.FC = () => {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <a 
-              href="#bno-atolyeleri" 
+            <Link
+              to={`${location.pathname}#bno-atolyeleri`}
               className="px-5 py-2.5 rounded-xl bg-white text-brand-purple font-black text-xs uppercase tracking-wider hover:bg-slate-100 transition shadow-md"
             >
               BNO Atölyeleri ↓
-            </a>
-            <a 
-              href="#bir-gun-bir-meslek" 
+            </Link>
+            <Link
+              to={`${location.pathname}#bir-gun-bir-meslek`}
               className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs uppercase tracking-wider transition shadow-md"
             >
               Bir Gün Bir Meslek ↓
-            </a>
-            <a 
-              href="#mevcut-etkinlikler" 
+            </Link>
+            <Link
+              to={`${location.pathname}#mevcut-etkinlikler`}
               className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider transition border border-white/20"
             >
               Seminer Takvimi & Kulüpler ↓
-            </a>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 2. BÖLÜM A: BNO ATÖLYELERİ */}
-      <section id="bno-atolyeleri" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24 space-y-8">
-        <div className="text-center max-w-3xl mx-auto space-y-2">
-          <span className="text-brand-purple font-bold uppercase tracking-[0.25em] text-xs">
-            BÖLÜM A • ÖZEL GELİŞİM GRUPLARI
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            BNO Atölyeleri
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 font-medium">
-            Öğrencilerin içsel potansiyellerini açığa çıkaran, odaklanma, ifade ve proje üretme kaslarını güçlendiren modüller.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {BNO_WORKSHOPS.map((workshop) => (
-            <div
-              key={workshop.id}
-              className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition-all p-6 sm:p-8 flex flex-col justify-between space-y-6 group"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-purple-100 text-brand-purple border border-purple-200">
-                    {workshop.status}
-                  </span>
-                  <span className="text-xs font-bold text-slate-500">
-                    {workshop.targetGroup}
-                  </span>
-                </div>
-
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 group-hover:text-brand-purple transition-colors">
-                  {workshop.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
-                  {workshop.desc}
-                </p>
-
-                <div className="space-y-2 pt-2">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
-                    Kazanılacak Beceriler:
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {workshop.skills.map((skill, sIdx) => (
-                      <span key={sIdx} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
-                        ✓ {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500">
-                  Biçim: <strong>{workshop.format}</strong>
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => handleOpenModal(workshop)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-900 group-hover:bg-brand-purple text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5"
-                >
-                  <span>Detayları İncele</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* 2. BÖLÜM A: BNO ATÖLYELER VE DENEYİMLER */}
+      <WorkshopsExperiencesSection onOpenConsultation={handleOpenBNOConsultation} />
 
       {/* 3. BÖLÜM B: KARİYER KEŞFİ ATÖLYELERİ – BİR GÜN BİR MESLEK */}
       <section id="bir-gun-bir-meslek" className="bg-slate-100/70 py-20 border-y border-slate-200 scroll-mt-24">

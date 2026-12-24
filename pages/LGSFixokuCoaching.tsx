@@ -22,7 +22,7 @@ export const LGSFixokuCoaching: React.FC = () => {
     studentGrade: '8. Sınıf',
     targetHighSchool: '',
     currentDifficulties: 'Paragraf ve süre yetiştirme',
-    selectedPackage: 'LGS + Fixoku Aylık Koçluk (₺3.850 / Ay)',
+    selectedPackage: 'LGS + Fixoku Aylık Koçluk',
     notes: ''
   });
 
@@ -93,7 +93,7 @@ export const LGSFixokuCoaching: React.FC = () => {
         parentPhone: formData.parentPhone,
         targetExam: 'LGS',
         programName: `LGS + Fixoku Eğitim Koçluğu (${formData.selectedPackage})`,
-        selectedPackagePrice: formData.selectedPackage.includes('13.500') ? '₺13.500' : '₺3.850 / Ay',
+        selectedPackagePrice: '',
         registrationDate: new Date().toISOString(),
         status: 'Aktif',
         statusTag: 'Yeni Kayıt',
@@ -454,14 +454,14 @@ export const LGSFixokuCoaching: React.FC = () => {
 
 
       {/* ========================================================
-          5. PAKETLER VE FİYATLANDIRMA (Sade & Şeffaf)
+          5. KOÇLUK SEÇENEKLERİ
       ======================================================== */}
       <section className="py-16 sm:py-24 bg-white border-b border-slate-200/70">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
             <span className="inline-block text-xs sm:text-sm font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200 tracking-wider uppercase">
-              Şeffaf Fiyatlandırma
+               Koçluk Seçenekleri
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
               LGS + Fixoku Koçluk Paketleri
@@ -484,10 +484,6 @@ export const LGSFixokuCoaching: React.FC = () => {
                 <h3 className="text-2xl font-bold text-slate-900">
                   Aylık Düzenli Koçluk
                 </h3>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-extrabold text-slate-900">₺3.850</span>
-                  <span className="text-sm font-semibold text-slate-500">/ Aylık</span>
-                </div>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   Haftalık düzenli takip, kişisel planlama ve Fixoku hızlı okuma egzersizleri.
                 </p>
@@ -517,7 +513,7 @@ export const LGSFixokuCoaching: React.FC = () => {
               </div>
 
               <button
-                onClick={() => handleScrollToForm('LGS + Fixoku Aylık Koçluk (₺3.850 / Ay)')}
+                 onClick={() => handleScrollToForm('LGS + Fixoku Aylık Koçluk')}
                 className="w-full py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
               >
                 <span>Aylık Paketi Seç</span>
@@ -536,10 +532,6 @@ export const LGSFixokuCoaching: React.FC = () => {
                 <h3 className="text-2xl font-bold text-slate-900">
                   Dönemlik Başarı Paketi
                 </h3>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-extrabold text-slate-900">₺13.500</span>
-                  <span className="text-sm font-semibold text-slate-500">/ 4 Ay</span>
-                </div>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   Kesintisiz 16 seans, test envanterleri ve tercih danışmanlığı dahil tam kapsamlı paket.
                 </p>
@@ -569,7 +561,7 @@ export const LGSFixokuCoaching: React.FC = () => {
               </div>
 
               <button
-                onClick={() => handleScrollToForm('LGS + Fixoku Dönemlik Başarı Paketi (₺13.500 / 4 Ay)')}
+                 onClick={() => handleScrollToForm('LGS + Fixoku Dönemlik Başarı Paketi')}
                 className="w-full py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2"
               >
                 <span>Dönemlik Paketi Seç</span>
@@ -733,8 +725,8 @@ export const LGSFixokuCoaching: React.FC = () => {
                       onChange={(e) => setFormData({ ...formData, selectedPackage: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-900 focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none transition-all"
                     >
-                      <option value="LGS + Fixoku Aylık Koçluk (₺3.850 / Ay)">Aylık Koçluk (₺3.850 / Ay)</option>
-                      <option value="LGS + Fixoku Dönemlik Başarı Paketi (₺13.500 / 4 Ay)">Dönemlik Paket (₺13.500 / 4 Ay)</option>
+                      <option value="LGS + Fixoku Aylık Koçluk">Aylık Koçluk</option>
+                      <option value="LGS + Fixoku Dönemlik Başarı Paketi">Dönemlik Paket</option>
                     </select>
                   </div>
                 </div>

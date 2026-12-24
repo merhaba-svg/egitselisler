@@ -38,7 +38,6 @@ export interface BnoProgramDefinition {
   studentGains: string[];
   meetingSystemSummary: string;
   parentSupportSummary: string;
-  suggestedFee?: string;
 }
 
 // ----------------------------------------------------

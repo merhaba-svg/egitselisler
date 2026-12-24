@@ -9,12 +9,12 @@ const Home: React.FC = () => {
     <div className="bg-[#FDFDFD] min-h-screen selection:bg-brand-purple selection:text-white font-sans text-slate-900">
       
       {/* 1. HERO BÖLÜMÜ: GELECEĞİ BİLİNÇLE TASARLA */}
-      <section className="relative min-h-[75vh] flex items-center overflow-hidden border-b border-slate-100">
+      <section className="relative min-h-[75vh] flex items-center overflow-hidden border-b border-purple-100 bg-gradient-to-br from-white via-purple-50/50 to-orange-50/60">
         {/* Abstract Background Shapes */}
-        <div className="absolute top-0 left-0 w-1/2 h-full bg-slate-50/60 skew-x-12 -translate-x-1/4 pointer-events-none"></div>
+        <div className="absolute -top-28 -left-32 h-80 w-80 rounded-full border-[3rem] border-purple-100/50 pointer-events-none"></div>
         
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-20 md:py-28">
-          <div className="max-w-4xl mr-auto text-left">
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-16">
             <motion.div
               initial={{ opacity: 0, x: -40 }}
               animate={{ opacity: 1, x: 0 }}
@@ -27,7 +27,7 @@ const Home: React.FC = () => {
                 </span>
               </div>
               
-              <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-8 leading-[0.95] tracking-[-0.04em] uppercase text-slate-950">
+              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black mb-8 leading-[1.04] tracking-[-0.04em] text-slate-950">
                 Geleceği <span className="text-brand-purple">Bilinçle</span> Tasarla
               </h1>
               
@@ -60,12 +60,15 @@ const Home: React.FC = () => {
                 </div>
               </div>
             </motion.div>
+            <div className="home-hero-art" aria-hidden="true">
+              <img src="/egitselisler-logo-01.png" alt="" />
+            </div>
           </div>
         </div>
       </section>
 
       {/* 2. VİZYONUMUZ - MİSYONUMUZ BÖLÜMÜ */}
-      <section className="py-20 md:py-28 bg-white border-b border-slate-100 relative overflow-hidden">
+      <section className="py-20 md:py-28 bg-gradient-to-b from-white via-purple-50/40 to-white border-b border-purple-100 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
           {/* Başlık ve Ana Açıklama */}
@@ -106,7 +109,7 @@ const Home: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="p-8 sm:p-10 rounded-3xl bg-slate-50 border border-slate-200/80 shadow-2xs space-y-4 relative overflow-hidden"
+                 className="p-8 sm:p-10 rounded-3xl bg-purple-50/80 border border-purple-100 shadow-sm space-y-4 relative overflow-hidden"
             >
               <div className="w-12 h-12 rounded-2xl bg-purple-100 text-brand-purple flex items-center justify-center mb-4">
                 <Target className="w-6 h-6" />
@@ -128,7 +131,7 @@ const Home: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
-              className="p-8 sm:p-10 rounded-3xl bg-slate-50 border border-slate-200/80 shadow-2xs space-y-4 relative overflow-hidden"
+               className="p-8 sm:p-10 rounded-3xl bg-orange-50/70 border border-orange-100 shadow-sm space-y-4 relative overflow-hidden"
             >
               <div className="w-12 h-12 rounded-2xl bg-orange-100 text-brand-orange flex items-center justify-center mb-4">
                 <ShieldCheck className="w-6 h-6" />
@@ -178,7 +181,7 @@ const Home: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.1 }}
-                  className="p-8 bg-white border border-slate-200/90 rounded-3xl hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+                   className="p-8 bg-white border border-purple-100 border-t-4 border-t-brand-purple rounded-3xl hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
                     <div className={`w-12 h-12 ${item.bg} ${item.color} rounded-2xl flex items-center justify-center mb-5`}>
