@@ -284,7 +284,7 @@ export const PortfolioGuideSection: React.FC<PortfolioGuideSectionProps> = ({ on
                   if (onOpenConsultation) {
                     onOpenConsultation();
                   } else {
-                    const el = document.getElementById('bno-paketler-section');
+                     const el = document.getElementById('bno-icerikler-section');
                     if (el) el.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}

@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { 
-  Compass, 
-  Globe, 
-  GraduationCap, 
   Sparkles, 
   ShieldCheck, 
   Award, 
@@ -13,7 +10,6 @@ import {
   PhoneCall, 
   BookOpen,
   Layers,
-  ChevronRight,
   TrendingUp,
   HelpCircle,
   Eye,
@@ -22,7 +18,6 @@ import {
 } from 'lucide-react';
 import { BNO_PROGRAMS } from '../components/bnoKoclukGelisim/data';
 import { BnoProgramId } from '../components/bnoKoclukGelisim/types';
-import { ProgramCard } from '../components/bnoKoclukGelisim/components/ProgramCard';
 import { BnoModelTimeline } from '../components/bnoKoclukGelisim/components/BnoModelTimeline';
 import { BnoWorkAreasGrid } from '../components/bnoKoclukGelisim/components/BnoWorkAreasGrid';
 import { BnoSpeedReadingSection } from '../components/bnoKoclukGelisim/components/BnoSpeedReadingSection';
@@ -65,12 +60,6 @@ export const BNOKoclukGelisim: React.FC = () => {
     }
   }, [actionParam]);
 
-  const handleOpenDetail = (pId: string) => {
-    setSelectedProgramId(pId as BnoProgramId);
-    setSearchParams({ program: pId });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const handleBackToOverview = () => {
     setSelectedProgramId(null);
     setSearchParams({});
@@ -93,6 +82,21 @@ export const BNOKoclukGelisim: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white text-slate-900 selection:bg-brand-purple selection:text-white font-sans">
+      <div className="border-b border-purple-100 bg-purple-50/70">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm sm:px-6 lg:px-8">
+          <p className="font-semibold text-slate-700">
+            Kayıtlı öğrencinin sınıfına özel kariyer gelişim adımlarını takip edin.
+          </p>
+          <Link to="/crm"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-purple px-4 py-2.5 font-bold text-white transition hover:bg-purple-700">
+            Öğrenci Kariyer Gelişim Takibi
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <p className="w-full text-xs text-slate-500">
+            CRM hesabınızla giriş yapıp öğrenciyi seçin, ardından “Kariyer Gelişim Takibi” bağlantısını açın.
+          </p>
+        </div>
+      </div>
       
       {/* If a program detail view is active, render ProgramDetailView */}
       {selectedProgramId && BNO_PROGRAMS[selectedProgramId] ? (
@@ -207,7 +211,7 @@ export const BNOKoclukGelisim: React.FC = () => {
             <BnoWorkAreasGrid />
           </section>
 
-          {/* 4. PROGRAMLARIMIZ (3 CARDS: LISE, GLOBAL, LGS) */}
+          {/* 4. PROGRAM BAŞLIKLARI: Ayrıntılar ayrı adreste açılır */}
           <section id="programlar" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="text-center space-y-3 max-w-3xl mx-auto">
               <span className="text-brand-orange font-bold uppercase tracking-[0.3em] text-xs">
@@ -216,143 +220,16 @@ export const BNOKoclukGelisim: React.FC = () => {
               <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight">
                 Programlarımız
               </h2>
-              <p className="text-slate-500 text-sm sm:text-base">
-                Lise kariyer yolculuğundan global üniversite kabullerine ve LGS hazırlık ritmine kadar 3 güçlü uzmanlık alanı.
-              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {Object.values(BNO_PROGRAMS).map(prog => (
-                <ProgramCard
-                  key={prog.id}
-                  program={prog}
-                  onViewDetails={handleOpenDetail}
-                  onApply={handleOpenApply}
-                  onRequestConsultation={handleOpenConsultation}
-                  isFeatured={prog.id === 'bno-lise'}
-                />
+                <Link key={prog.id} to={`/bno-kocluk-gelisim?program=${prog.id}`}
+                  className="flex min-h-24 items-center justify-between gap-4 rounded-2xl border border-purple-100 bg-white p-6 text-lg font-black text-brand-purple shadow-sm transition hover:border-brand-purple hover:bg-purple-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple">
+                  <span>{prog.title}</span>
+                  <ArrowRight className="h-5 w-5 shrink-0" />
+                </Link>
               ))}
-            </div>
-          </section>
-
-          {/* 5. PROGRAM KARŞILAŞTIRMA (HANGİ BNO PROGRAMI SİZE UYGUN?) */}
-          <section id="karsilastirma" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="text-center space-y-2 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold uppercase tracking-[0.3em] text-xs">
-                PROGRAM KARŞILAŞTIRMA
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight">
-                HANGİ BNO PROGRAMI SİZE UYGUN?
-              </h2>
-              <p className="text-slate-500 text-sm">
-                Öğrencinin yaşı, sınıfı ve gelecek hedeflerine göre doğru programı seçin.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-black uppercase tracking-wider">
-                    <tr>
-                      <th className="p-4 sm:p-5">Program</th>
-                      <th className="p-4 sm:p-5">Hedef Kitle</th>
-                      <th className="p-4 sm:p-5">Kapsam & Temel Odak</th>
-                      <th className="p-4 sm:p-5 text-center">İncele</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
-                    {/* Row 1: BNO Lise */}
-                    <tr className="hover:bg-purple-50/30 transition-colors">
-                      <td className="p-4 sm:p-5 font-black text-slate-950">
-                        <div className="flex items-center gap-2">
-                          <Compass className="w-5 h-5 text-brand-purple" />
-                          <span className="text-sm font-black">BNO LİSE</span>
-                        </div>
-                        <span className="text-[10px] text-brand-purple font-bold block mt-0.5">
-                          Üniversite ve Gelecek Hazırlık
-                        </span>
-                      </td>
-                      <td className="p-4 sm:p-5">
-                        <span className="px-2.5 py-1 rounded-full bg-purple-50 text-brand-purple border border-purple-200 text-xs font-bold">
-                          9–12. sınıf & Mezun
-                        </span>
-                      </td>
-                      <td className="p-4 sm:p-5 text-slate-600">
-                        Akademik gelişim + meslek + bölüm + üniversite hazırlığı + Fixoku hızlı okuma
-                      </td>
-                      <td className="p-4 sm:p-5 text-center">
-                        <button
-                          onClick={() => handleOpenDetail('bno-lise')}
-                          className="px-4 py-2 rounded-xl bg-brand-purple hover:bg-brand-purple/90 text-white text-xs font-black uppercase tracking-wider transition inline-flex items-center gap-1 cursor-pointer shadow-sm shadow-purple-900/10"
-                        >
-                          DETAYLARI GÖR
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Row 2: BNO Global */}
-                    <tr className="hover:bg-indigo-50/30 transition-colors">
-                      <td className="p-4 sm:p-5 font-black text-slate-950">
-                        <div className="flex items-center gap-2">
-                          <Globe className="w-5 h-5 text-indigo-600" />
-                          <span className="text-sm font-black">BNO GLOBAL</span>
-                        </div>
-                        <span className="text-[10px] text-indigo-600 font-bold block mt-0.5">
-                          Yurt Dışında Üniversite Hazırlığı
-                        </span>
-                      </td>
-                      <td className="p-4 sm:p-5">
-                        <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">
-                          9–12. sınıf
-                        </span>
-                      </td>
-                      <td className="p-4 sm:p-5 text-slate-600">
-                        Koçluk + yurt dışı üniversite hazırlığı + İngilizce planı + portfolyo & başvuru
-                      </td>
-                      <td className="p-4 sm:p-5 text-center">
-                        <button
-                          onClick={() => handleOpenDetail('bno-global')}
-                          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider transition inline-flex items-center gap-1 cursor-pointer shadow-sm shadow-indigo-900/10"
-                        >
-                          DETAYLARI GÖR
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Row 3: BNO LGS */}
-                    <tr className="hover:bg-orange-50/30 transition-colors">
-                      <td className="p-4 sm:p-5 font-black text-slate-950">
-                        <div className="flex items-center gap-2">
-                          <GraduationCap className="w-5 h-5 text-brand-orange" />
-                          <span className="text-sm font-black">BNO LGS</span>
-                        </div>
-                        <span className="text-[10px] text-brand-orange font-bold block mt-0.5">
-                          Ortaokul Akademik Gelişim
-                        </span>
-                      </td>
-                      <td className="p-4 sm:p-5">
-                        <span className="px-2.5 py-1 rounded-full bg-orange-50 text-brand-orange border border-orange-200 text-xs font-bold">
-                          6–8. sınıf
-                        </span>
-                      </td>
-                      <td className="p-4 sm:p-5 text-slate-600">
-                        Akademik gelişim + LGS hazırlığı + Fixoku paragraf & okuma + deneme sınav analizi
-                      </td>
-                      <td className="p-4 sm:p-5 text-center">
-                        <button
-                          onClick={() => handleOpenDetail('bno-lgs')}
-                          className="px-4 py-2 rounded-xl bg-brand-orange hover:bg-brand-orange/90 text-white text-xs font-black uppercase tracking-wider transition inline-flex items-center gap-1 cursor-pointer shadow-sm shadow-orange-900/10"
-                        >
-                          DETAYLARI GÖR
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
             </div>
           </section>
 
@@ -422,10 +299,10 @@ export const BNOKoclukGelisim: React.FC = () => {
                   ÖN GÖRÜŞME TALEP ET
                 </button>
                 <a
-                  href="#karsilastirma"
+                  href="#programlar"
                   className="px-8 py-4 bg-white hover:bg-slate-50 text-slate-800 rounded-2xl text-xs font-black uppercase tracking-widest transition border border-slate-300 cursor-pointer shadow-xs"
                 >
-                  PROGRAMLARI KARŞILAŞTIR
+                  PROGRAM BAŞLIKLARINI GÖR
                 </a>
               </div>
             </div>

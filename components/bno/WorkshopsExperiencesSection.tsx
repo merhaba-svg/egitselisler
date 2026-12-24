@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Sparkles, Compass, Users, Clock, Award, 
   ArrowRight, X, Calendar, MapPin, Check, 
@@ -146,14 +147,14 @@ const WORKSHOPS: WorkshopItem[] = [
 ];
 
 interface WorkshopsExperiencesSectionProps {
-  onOpenConsultation?: (workshopTitle?: string) => void;
+  onOpenConsultation: (workshopTitle?: string) => void;
 }
 
 export const WorkshopsExperiencesSection: React.FC<WorkshopsExperiencesSectionProps> = ({ onOpenConsultation }) => {
   const [selectedWorkshop, setSelectedWorkshop] = useState<WorkshopItem | null>(null);
 
   return (
-    <section id="atolyeler-ve-deneyimler" className="py-20 md:py-24 bg-white border-b border-slate-100 scroll-mt-20 relative">
+    <section id="bno-atolyeleri" className="py-20 md:py-24 bg-white border-b border-slate-100 scroll-mt-24 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Bölüm Başlığı */}
@@ -248,6 +249,26 @@ export const WorkshopsExperiencesSection: React.FC<WorkshopsExperiencesSectionPr
               </div>
             );
           })}
+          <Link to="/programlar/bno/drama-atolyeleri"
+            className="group flex flex-col justify-between rounded-3xl border border-pink-200 bg-white p-6 text-left shadow-2xs transition-all hover:border-pink-400 hover:shadow-xl sm:p-7">
+            <div className="space-y-4">
+              <span className="inline-block rounded-md border border-pink-200 bg-pink-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-pink-700">
+                Atölye
+              </span>
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pink-50 text-pink-600">
+                  <Theater className="h-6 w-6" />
+                </span>
+                <h3 className="text-lg font-black text-slate-900 group-hover:text-brand-purple">Meslek Sahnesi (Drama)</h3>
+              </div>
+              <p className="text-xs font-medium leading-relaxed text-slate-600">
+                Rol yaparak meslekleri ve sosyal becerileri sahnede canlandırma atölyesi.
+              </p>
+            </div>
+            <span className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-bold uppercase text-white group-hover:bg-brand-purple">
+              Detayları İncele <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
         </div>
 
         {/* Şeffaf Kurumsal Not */}
@@ -263,14 +284,7 @@ export const WorkshopsExperiencesSection: React.FC<WorkshopsExperiencesSectionPr
 
           <button
             type="button"
-            onClick={() => {
-              if (onOpenConsultation) {
-                onOpenConsultation('BNO Atölye Ön Talebi');
-              } else {
-                const el = document.getElementById('bno-paketler-section');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }
-            }}
+            onClick={() => onOpenConsultation('BNO Atölye Ön Talebi')}
             className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold text-xs uppercase tracking-wider transition whitespace-nowrap cursor-pointer shadow-xs shrink-0"
           >
             Ön Talep Formu
@@ -393,12 +407,7 @@ export const WorkshopsExperiencesSection: React.FC<WorkshopsExperiencesSectionPr
                   onClick={() => {
                     const title = selectedWorkshop.title;
                     setSelectedWorkshop(null);
-                    if (onOpenConsultation) {
-                      onOpenConsultation(title);
-                    } else {
-                      const el = document.getElementById('bno-paketler-section');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }
+                    onOpenConsultation(title);
                   }}
                   className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-brand-purple hover:bg-purple-800 text-white text-xs font-black uppercase tracking-wider cursor-pointer shadow-md transition flex items-center justify-center gap-1.5"
                 >

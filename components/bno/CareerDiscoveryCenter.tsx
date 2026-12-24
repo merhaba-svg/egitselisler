@@ -683,7 +683,7 @@ export const CareerDiscoveryCenter: React.FC<CareerDiscoveryCenterProps> = ({ on
                     if (onOpenConsultation) {
                       onOpenConsultation(selectedField.title);
                     } else {
-                      const el = document.getElementById('bno-paketler-section');
+                       const el = document.getElementById('bno-icerikler-section');
                       if (el) el.scrollIntoView({ behavior: 'smooth' });
                     }
                   }}

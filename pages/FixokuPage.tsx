@@ -6,7 +6,6 @@ import {
   BookOpen, Sparkles, Eye, Phone, MessageSquare,
   ShieldCheck, HelpCircle, FileText, ArrowDown
 } from 'lucide-react';
-import FixokuLogo from '../components/FixokuLogo';
 import Logo from '../components/Logo';
 import { LeadCrmService } from '../services/leadCrmService';
 
@@ -123,9 +122,12 @@ export const FixokuPage: React.FC = () => {
           
           {/* Logo Birlikteliği */}
           <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white border border-slate-200/80 shadow-xs">
-            <Logo className="h-6" />
+            <span className="flex w-10 items-center justify-center">
+              <Logo className="max-h-6" />
+            </span>
             <span className="text-slate-300 font-light">×</span>
-            <FixokuLogo layout="compact" showSlogan={false} className="h-6" />
+            <img src="/fixoku-original-logo.webp" alt="Fixoku Akademi logosu"
+              className="h-12 w-auto object-contain sm:h-14" width="249" height="149" />
           </div>
 
           {/* Başlık ve Açıklama */}
@@ -677,9 +679,12 @@ export const FixokuPage: React.FC = () => {
       <section className="py-12 bg-white text-center">
         <div className="max-w-xl mx-auto px-4 space-y-3">
           <div className="flex items-center justify-center gap-2.5">
-            <Logo className="h-5" />
+            <span className="flex w-9 items-center justify-center">
+              <Logo className="max-h-5" />
+            </span>
             <span className="text-slate-300 text-sm">×</span>
-            <FixokuLogo layout="compact" showSlogan={false} className="h-5" />
+            <img src="/fixoku-original-logo.webp" alt="Fixoku Akademi logosu"
+              className="h-10 w-auto object-contain" width="249" height="149" loading="lazy" />
           </div>
           <p className="text-xs text-slate-500 font-normal">
             Eğitsel İşler Akademisi güvencesiyle Fixoku Hızlı Okuma & Anlama Programı.

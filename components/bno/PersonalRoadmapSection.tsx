@@ -19,7 +19,7 @@ export interface GradeRoadmap {
   items: RoadmapItem[];
 }
 
-const ROADMAP_DATA: GradeRoadmap[] = [
+export const ROADMAP_DATA: GradeRoadmap[] = [
   {
     gradeKey: '8',
     badge: '8. Sınıf',
@@ -405,7 +405,7 @@ export const PersonalRoadmapSection: React.FC<PersonalRoadmapSectionProps> = ({ 
                 if (onOpenConsultation) {
                   onOpenConsultation(currentGrade.badge);
                 } else {
-                  const el = document.getElementById('bno-paketler-section');
+                   const el = document.getElementById('bno-icerikler-section');
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }
               }}

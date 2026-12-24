@@ -14,7 +14,6 @@ export const BNO_PROGRAMS: Record<BnoProgramId, BnoProgramDefinition> = {
     accentColor: 'text-cyan-500',
     accentBadge: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
     themeGradient: 'from-slate-900 via-slate-950 to-cyan-950',
-    suggestedFee: '₺4.500 / Ay',
     top5Features: [
       'Kapsamlı Yetenek ve Karakter Analizi',
       'Kendini Tanıma ve Güçlü Yönler',
@@ -213,7 +212,6 @@ export const BNO_PROGRAMS: Record<BnoProgramId, BnoProgramDefinition> = {
     accentColor: 'text-indigo-500',
     accentBadge: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30',
     themeGradient: 'from-slate-900 via-slate-950 to-indigo-950',
-    suggestedFee: '₺6.500 / Ay',
     top5Features: [
       'Kapsamlı Yetenek ve Karakter Analizi',
       'Meslek Keşfi',
@@ -426,7 +424,6 @@ export const BNO_PROGRAMS: Record<BnoProgramId, BnoProgramDefinition> = {
     accentColor: 'text-amber-500',
     accentBadge: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
     themeGradient: 'from-slate-900 via-slate-950 to-amber-950',
-    suggestedFee: '₺4.000 / Ay',
     top5Features: [
       'Öğrenci Tanıma ve Gelişim Analizi',
       'Akademik Takip',

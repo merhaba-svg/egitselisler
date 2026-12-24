@@ -12,7 +12,7 @@ import BNO from './pages/BNO';
 import CareerAtlas from './pages/CareerAtlas';
 import ExamsGuide from './pages/ExamsGuide';
 import Seminars from './pages/Seminars';
-import CRM from './pages/CRM';
+import StudentCRM from './pages/StudentCRM';
 import BNODrama from './pages/BNODrama';
 import BrandIdentity from './pages/BrandIdentity';
 import Enneagram from './pages/Enneagram';
@@ -22,7 +22,6 @@ import StudentPortal from './pages/StudentPortal';
 import Payment from './pages/Payment';
 import BasariAkademisi from './pages/BasariAkademisi';
 import LGSFixokuCoaching from './pages/LGSFixokuCoaching';
-import { LeadCRM } from './pages/LeadCRM';
 import { NuttyPricingPage } from './pages/NuttyPricingPage';
 import { FixokuPage } from './pages/FixokuPage';
 import BookClubPage from './pages/BookClubPage';
@@ -35,11 +34,12 @@ import ALevelPage from './pages/ALevelPage';
 import SATExamPage from './pages/SATExamPage';
 import IELTSExamPage from './pages/IELTSExamPage';
 import TOEFLPage from './pages/TOEFLPage';
-import BNOYolHaritam from './pages/BNOYolHaritam';
+import StudentCareerRoadmap from './pages/StudentCareerRoadmap';
+import StudentOrientationTest from './pages/StudentOrientationTest';
 import BNOInternationalExamsGuidePage from './pages/BNOInternationalExamsGuidePage';
 import BNOPortfolioGuidePage from './pages/BNOPortfolioGuidePage';
 import BNOFamilyGuidePage from './pages/BNOFamilyGuidePage';
-import BNOCareerOrientationTestPage from './pages/BNOCareerOrientationTestPage';
+import BNOCareerDiscoveryPage from './pages/BNOCareerDiscoveryPage';
 import AtolyelerWorkshopPage from './pages/AtolyelerWorkshopPage';
 
 const App: React.FC = () => {
@@ -48,12 +48,13 @@ const App: React.FC = () => {
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/bno" element={<BNO />} />
+           <Route path="/bno" element={<BNO />} />
+           <Route path="/bno/kariyer-kesif-merkezi" element={<BNOCareerDiscoveryPage />} />
           <Route path="/buyuyunce-ne-olacaksin" element={<BNO />} />
           <Route path="/programlar/bno" element={<BNO />} />
-          {/* BNO 6 Alt Başlık Sayfaları */}
-          <Route path="/bno/yol-haritam" element={<BNOYolHaritam />} />
-          <Route path="/yol-haritam" element={<BNOYolHaritam />} />
+           {/* Kişisel yol haritası yalnızca CRM'de kayıtlı öğrenciye açılır */}
+           <Route path="/bno/yol-haritam" element={<Navigate to="/crm" replace />} />
+           <Route path="/yol-haritam" element={<Navigate to="/crm" replace />} />
           <Route path="/bno/uluslararasi-programlar" element={<BNOInternationalExamsGuidePage />} />
           <Route path="/bno/uluslararasi-akademik-programlar" element={<BNOInternationalExamsGuidePage />} />
           <Route path="/bno-uluslararasi-programlar" element={<BNOInternationalExamsGuidePage />} />
@@ -62,8 +63,8 @@ const App: React.FC = () => {
           <Route path="/portfolyo-rehberi" element={<BNOPortfolioGuidePage />} />
           <Route path="/bno/aile-rehberi" element={<BNOFamilyGuidePage />} />
           <Route path="/aile-rehberi" element={<BNOFamilyGuidePage />} />
-          <Route path="/bno/meslek-ve-yonelim-testi" element={<BNOCareerOrientationTestPage />} />
-          <Route path="/meslek-ve-yonelim-testi" element={<BNOCareerOrientationTestPage />} />
+           <Route path="/bno/meslek-ve-yonelim-testi" element={<Navigate to="/crm" replace />} />
+           <Route path="/meslek-ve-yonelim-testi" element={<Navigate to="/crm" replace />} />
 
           {/* Atölye Çalışmaları ve Workshoplar */}
           <Route path="/atolye-calismalari-ve-workshoplar" element={<AtolyelerWorkshopPage />} />
@@ -144,10 +145,12 @@ const App: React.FC = () => {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:id" element={<BlogPostDetail />} />
           <Route path="/iletisim" element={<Contact />} />
-          <Route path="/crm" element={<CRM />} />
-          <Route path="/aday-crm" element={<LeadCRM />} />
-          <Route path="/aday-gorusme-crm" element={<LeadCRM />} />
-          <Route path="/lead-crm" element={<LeadCRM />} />
+           <Route path="/crm" element={<StudentCRM />} />
+            <Route path="/crm/ogrenci/:studentId/kariyer-gelisim" element={<StudentCareerRoadmap />} />
+            <Route path="/crm/ogrenci/:studentId/yonelim-testi" element={<StudentOrientationTest />} />
+          <Route path="/aday-crm" element={<StudentCRM />} />
+          <Route path="/aday-gorusme-crm" element={<StudentCRM />} />
+          <Route path="/lead-crm" element={<StudentCRM />} />
           <Route path="/bilim-steam" element={<NuttyPricingPage />} />
           <Route path="/nutty-scientists" element={<NuttyPricingPage />} />
           <Route path="/nutty-scientists/programlar" element={<NuttyPricingPage />} />

@@ -228,7 +228,7 @@ export const FamilyGuideSection: React.FC<FamilyGuideSectionProps> = ({ onOpenCo
               if (onOpenConsultation) {
                 onOpenConsultation('BNO Veli Danışmanlığı');
               } else {
-                const el = document.getElementById('bno-paketler-section');
+                const el = document.getElementById('bno-icerikler-section');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }
             }}

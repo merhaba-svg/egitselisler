@@ -278,6 +278,13 @@ const Programs: React.FC = () => {
       {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {filteredPrograms.map(program => (
+          program.id === 'bno-kocluk-gelisim' ? (
+            <Link key={program.id} to="/bno-kocluk-gelisim"
+              className="flex min-h-28 items-center justify-between gap-4 rounded-2xl border border-purple-100 bg-white p-6 text-xl font-bold text-purple-900 shadow-sm transition hover:border-brand-purple hover:bg-purple-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple">
+              <span>{program.title}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ) : (
           <div key={program.id} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all flex flex-col group">
             <div className="relative overflow-hidden">
               <img src={program.image} alt={program.title} className="h-48 w-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -312,6 +319,7 @@ const Programs: React.FC = () => {
               </Link>
             </div>
           </div>
+          )
         ))}
       </div>
     </div>
